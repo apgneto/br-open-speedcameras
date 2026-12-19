@@ -28,10 +28,11 @@ import zipfile
 from pathlib import Path
 
 OVERPASS_ENDPOINTS = [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-    "https://lz4.overpass-api.de/api/interpreter",
+    "https://overpass.openstreetmap.fr/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
 ]
 
 # Regional tiles covering all of Brazil without triggering Overpass memory/output limits
@@ -141,7 +142,10 @@ out skel qt;
             )
             try:
                 with urllib.request.urlopen(req, timeout=timeout + 20) as resp:
-                    return json.loads(resp.read().decode("utf-8"))
+                    payload = json.loads(resp.read().decode("utf-8"))
+                    if not isinstance(payload, dict) or "elements" not in payload:
+                        raise ValueError("Missing 'elements' in Overpass JSON response")
+                    return payload
             except Exception as e:
                 last_err = e
                 print(f"[warn] attempt {attempt} {url} failed: {e}", file=sys.stderr)
